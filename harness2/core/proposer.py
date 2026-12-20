@@ -37,6 +37,34 @@ from .spec import ChannelSpec
 
 SYSTEM_ARG_MAX = 120_000
 
+# The claude_cli session reads its context and edits only context/harness/, which `harvest` copies
+# out. It gets no shell, no web, no MCP server, and none of the user's settings, hooks or plugins.
+CLAUDE_TOOLS = ("Read", "Grep", "Glob", "Edit", "Write")
+CLAUDE_ALLOWED = (
+    "Read(./**)", "Grep", "Glob", "Edit(./context/harness/**)", "Write(./context/harness/**)",
+)
+CLAUDE_FIXED_FLAGS = (
+    "--print", "--output-format", "json", "--permission-mode", "dontAsk",
+    "--setting-sources", "project", "--strict-mcp-config", "--disable-slash-commands",
+    "--no-session-persistence",
+)
+CLAUDE_FORBIDDEN = (
+    "--dangerously-skip-permissions", "--allow-dangerously-skip-permissions",
+    "bypassPermissions", "--mcp-config", "--add-dir",
+)
+
+
+def claude_cli_argv(cli: str, effort: str) -> list[str]:
+    """The claude_cli command line; refuses one that would skip permissions or widen access."""
+    cmd = [
+        cli, *CLAUDE_FIXED_FLAGS, "--tools", ",".join(CLAUDE_TOOLS),
+        "--allowedTools", ",".join(CLAUDE_ALLOWED), "--effort", effort,
+    ]
+    unsafe = [word for word in cmd if word in CLAUDE_FORBIDDEN]
+    if unsafe:
+        raise ValueError(f"claude_cli command would carry {unsafe}")
+    return cmd
+
 
 MAX_CONCURRENCY = int(config.PROPOSER_CONCURRENCY)
 _SEM = threading.BoundedSemaphore(MAX_CONCURRENCY) if MAX_CONCURRENCY > 0 else None
@@ -201,16 +229,7 @@ class Proposer:
     def _claude_cli(
         self, cwd: Path, mission: str, system: str, wall: int
     ) -> tuple[str, float, str]:
-        cli = shutil.which("claude") or "claude"
-        cmd = [
-            cli,
-            "--dangerously-skip-permissions",
-            "-p",
-            "--output-format",
-            "json",
-            "--effort",
-            self.spec.effort,
-        ]
+        cmd = claude_cli_argv(shutil.which("claude") or "claude", self.spec.effort)
         stdin = mission
         if system:
             if len(system) > SYSTEM_ARG_MAX:
