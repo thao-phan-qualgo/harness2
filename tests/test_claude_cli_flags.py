@@ -38,6 +38,7 @@ class ClaudeCliFlagsTest(unittest.TestCase):
         self.assertEqual(cmd[cmd.index("--tools") + 1], "Read,Grep,Glob,Edit,Write")
         allowed = cmd[cmd.index("--allowedTools") + 1].split(",")
         self.assertIn("Edit(./context/harness/**)", allowed)
+        self.assertTrue(all("(" in tool for tool in allowed), "every allowed tool names the paths it may reach")
         self.assertNotIn("Bash", allowed)
         self.assertFalse(any(tool.startswith(("Web", "mcp__")) for tool in allowed))
         for flag in ("--strict-mcp-config", "--no-session-persistence", "--disable-slash-commands"):

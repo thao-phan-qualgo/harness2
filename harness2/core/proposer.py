@@ -41,7 +41,8 @@ SYSTEM_ARG_MAX = 120_000
 # out. It gets no shell, no web, no MCP server, and none of the user's settings, hooks or plugins.
 CLAUDE_TOOLS = ("Read", "Grep", "Glob", "Edit", "Write")
 CLAUDE_ALLOWED = (
-    "Read(./**)", "Grep", "Glob", "Edit(./context/harness/**)", "Write(./context/harness/**)",
+    "Read(./**)", "Grep(./**)", "Glob(./**)", "Edit(./context/harness/**)",
+    "Write(./context/harness/**)",
 )
 CLAUDE_FIXED_FLAGS = (
     "--print", "--output-format", "json", "--permission-mode", "dontAsk",
