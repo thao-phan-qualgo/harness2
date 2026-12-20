@@ -126,7 +126,12 @@ class BenchPrompts:
                     )
 
 
-INSTALL_MODES = ("workspace_agents_md", "home_dir_jinja", "workspace_config", "codex_root")
+# claude_project: the tree is copied onto the .claude/ folder of a git worktree of the task's
+# repository, for a Claude Code substrate that runs the repository's own agent (a project agent,
+# its rules and skills). Settings and hooks of that folder are not part of the tree.
+INSTALL_MODES = (
+    "workspace_agents_md", "home_dir_jinja", "workspace_config", "codex_root", "claude_project",
+)
 
 
 @dataclass(frozen=True)
